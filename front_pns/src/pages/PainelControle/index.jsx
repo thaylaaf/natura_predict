@@ -11,7 +11,7 @@ function PainelControle() {
   const [isEditing, setIsEditing] = useState(false);
   const [currentSubstance, setCurrentSubstance] = useState(null);
 
-  // Estados para Cadastro
+  // Estados para Cadastro de PNs
   const [isAdding, setIsAdding] = useState(false);
   const [newSubstance, setNewSubstance] = useState({
     nome: '',
@@ -24,7 +24,7 @@ function PainelControle() {
     uso_tradicional: ''
   });
 
-  // --- ESTADOS PARA ADMINISTRADORES ---
+  // Estados para administradores
   const [isAddingAdmin, setIsAddingAdmin] = useState(false);
   const [nivelUsuarioLogado, setNivelUsuarioLogado] = useState('');
   const [newAdmin, setNewAdmin] = useState({
@@ -33,7 +33,7 @@ function PainelControle() {
     nivel: 'administrador'
   });
 
-  // 🛡️ SEGURANÇA
+  // Segurança
   useEffect(() => {
     const token = localStorage.getItem('token');
     const nivel = localStorage.getItem('nivel');
@@ -44,7 +44,7 @@ function PainelControle() {
     }
   }, [navigate]);
 
-  // 🔍 BUSCA
+  // Busca
   const fetchSubstances = async () => {
     try {
       const response = await axios.get('http://localhost:3000/public/substances');
@@ -58,7 +58,7 @@ function PainelControle() {
 
   useEffect(() => { fetchSubstances(); }, []);
 
-  // 🗑️ DELETAR
+  // Deletar substâncias
   const handleDelete = async (id) => {
     if (!confirm("Excluir substância?")) return;
     const token = localStorage.getItem('token');
@@ -70,7 +70,7 @@ function PainelControle() {
     } catch (error) { alert("Erro ao remover."); }
   };
 
-  // 📝 SALVAR EDIÇÃO
+  // Salvar edição
   const handleSaveEdit = async (e) => {
     e.preventDefault();
     const token = localStorage.getItem('token');
@@ -83,7 +83,7 @@ function PainelControle() {
     } catch (error) { alert("Erro ao editar."); }
   };
 
-  // ➕ SALVAR NOVO CADASTRO
+  // Salvar novo cadastro
   const handleSaveNew = async (e) => {
     e.preventDefault();
     const token = localStorage.getItem('token');
@@ -124,7 +124,6 @@ function PainelControle() {
 
   return (
     <div className="p-4 md:p-8 max-w-6xl mx-auto">
-      {/* HEADER DO PAINEL */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <h1 className="text-xl md:text-2xl font-bold text-gray-800">Painel de Controle</h1>
         
@@ -154,7 +153,6 @@ function PainelControle() {
         </div>
       </div>
 
-      {/* MODAL DE CADASTRO DE ADMINISTRADOR */}
       {isAddingAdmin && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <form onSubmit={handleSaveNewAdmin} className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md space-y-4">
@@ -190,7 +188,6 @@ function PainelControle() {
         </div>
       )}
 
-      {/* MODAL DE CADASTRO DE SUBSTÂNCIA */}
       {isAdding && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 overflow-y-auto">
           <form onSubmit={handleSaveNew} className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-2xl space-y-4 my-8">
@@ -199,7 +196,7 @@ function PainelControle() {
               <input placeholder="Nome Comum" className="border p-2 rounded" onChange={(e) => setNewSubstance({...newSubstance, nome: e.target.value})} required />
               <input placeholder="Nome Químico" className="border p-2 rounded" onChange={(e) => setNewSubstance({...newSubstance, nome_quimico: e.target.value})} required />
               <input placeholder="Fórmula Molecular" className="border p-2 rounded" onChange={(e) => setNewSubstance({...newSubstance, formula_molecular: e.target.value})} required />
-              <input placeholder="SMILE" className="border p-2 rounded" onChange={(e) => setNewSubstance({...newSubstance, smile: e.target.value})} required />
+              <input placeholder="SMILES" className="border p-2 rounded" onChange={(e) => setNewSubstance({...newSubstance, smile: e.target.value})} required />
             </div>
             <input placeholder="Origem / Família" className="w-full border p-2 rounded" onChange={(e) => setNewSubstance({...newSubstance, origem: e.target.value})} required />
             <textarea placeholder="Propriedades Físico-Químicas" className="w-full border p-2 rounded h-20" onChange={(e) => setNewSubstance({...newSubstance, propriedades_fisico_quimicas: e.target.value})} required />
@@ -213,7 +210,6 @@ function PainelControle() {
         </div>
       )}
 
-      {/* TABELA COM ORIENTAÇÃO DE SCROLL */}
       <div className="bg-white shadow-md rounded-lg border">
         <div className="overflow-x-auto">
           <table className="w-full text-left min-w-[500px]">
@@ -239,13 +235,11 @@ function PainelControle() {
           </table>
         </div>
         
-        {/* TEXTO DE ORIENTAÇÃO (Aparece apenas em telas pequenas) */}
         <p className="text-[10px] text-gray-400 p-2 text-center sm:hidden italic border-t">
           * Deslize para o lado para ver todas as ações
         </p>
       </div>
 
-      {/* MODAL DE EDIÇÃO */}
       {isEditing && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 overflow-y-auto">
           <form onSubmit={handleSaveEdit} className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-2xl space-y-4 my-8">

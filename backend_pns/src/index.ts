@@ -14,7 +14,7 @@ const port = 3000;
 app.use(cors());
 app.use(express.json());
 
-// --- MIDDLEWARE DE SEGURANÇA ---
+// MIDDLEWARE DE SEGURANÇA
 const verificarToken = (req: any, res: any, next: any) => {
   const token = req.headers['authorization']?.split(' ')[1];
 
@@ -31,7 +31,7 @@ const verificarToken = (req: any, res: any, next: any) => {
   }
 };
 
-// --- ROTAS DE AUTENTICAÇÃO ---
+// ROTAS DE AUTENTICAÇÃO
 
 // Login
 app.post('/login', async (req: Request, res: Response) => {
@@ -66,16 +66,16 @@ app.post('/login', async (req: Request, res: Response) => {
   }
 });
 
-// Define o padrão: Mínimo 6 caracteres, 1 Maiúscula, 1 Número e 1 Especial
+// Define padrão de senha forte
 const senhaForteRegex = /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+={}\[\]:;<>|./?-]).{6,}$/;
 
-// --- ROTA DE ATUALIZAÇÃO (Onde o usuário muda a senha dele) ---
+// ROTA DE ATUALIZAÇÃO DE SENHA
 app.put('/auth/atualizar-senha', verificarToken, async (req: any, res: Response) => {
   try {
     const { novaSenha } = req.body;
     const userId = req.usuarioLogado.id;
 
-    // VALIDACÃO CRUCIAL AQUI
+    // VALIDACÃO DE SENHA
     if (!senhaForteRegex.test(novaSenha)) {
       return res.status(400).json({ 
         erro: "Senha fraca! Use pelo menos 6 caracteres, uma letra maiúscula, um número e um caractere especial." 
@@ -86,7 +86,7 @@ app.put('/auth/atualizar-senha', verificarToken, async (req: any, res: Response)
     const senhaHash = await bcrypt.hash(novaSenha, salt);
 
     await prisma.admins.update({
-      where: { id: Number(userId) }, // Garanta que o ID seja um número
+      where: { id: Number(userId) },
       data: {
         senha: senhaHash,
         mudar_senha: false
@@ -99,9 +99,9 @@ app.put('/auth/atualizar-senha', verificarToken, async (req: any, res: Response)
   }
 });
 
-// --- GESTÃO DE USUÁRIOS (ADMINS) ---
+// PARTE ADMINISTRATIVA
 
-// Listar Admins (Apenas Super Admin)
+// Listar todos os Administradores do sistema (superadmin)
 app.get('/admins', verificarToken, async (req: any, res: Response) => {
   try {
     if (req.usuarioLogado.nivel !== 'super_administrador') {
@@ -166,8 +166,9 @@ app.delete('/admins/:id', verificarToken, async (req: any, res: Response) => {
   }
 });
 
-// --- GESTÃO DE SUBSTÂNCIAS ---
+// PARTE DE SUBSTÂNCIAS
 
+// Cadastro de substâncias
 app.post('/substances', verificarToken, async (req: any, res: Response) => {
   try {
     const data = req.body;
@@ -177,6 +178,9 @@ app.post('/substances', verificarToken, async (req: any, res: Response) => {
     res.status(400).json({ erro: 'Erro ao cadastrar substância.' });
   }
 });
+
+
+// Atualização dos dados da substância 
 
 app.put('/substances/:id', verificarToken, async (req: any, res: Response) => {
   try {
@@ -190,6 +194,8 @@ app.put('/substances/:id', verificarToken, async (req: any, res: Response) => {
   }
 });
 
+// Remover substância
+
 app.delete('/substances/:id', verificarToken, async (req: any, res: Response) => {
   try {
     await prisma.substances.delete({ where: { id: Number(req.params.id) } });
@@ -199,8 +205,9 @@ app.delete('/substances/:id', verificarToken, async (req: any, res: Response) =>
   }
 });
 
-// --- ROTAS PÚBLICAS ---
+// ROTAS PÚBLICAS
 
+// Rota de pesquisa 
 app.get('/public/substances/suggestions', async (req: Request, res: Response) => {
   try {
     const { termo } = req.query;
@@ -209,8 +216,7 @@ app.get('/public/substances/suggestions', async (req: Request, res: Response) =>
       return res.json([]);
     }
 
-    // 1. O .trim() remove espaços inúteis no início e no fim (ex: " Cerrado " -> "Cerrado")
-    // 2. Mantemos o espaço interno para que frases como "Cerrado Brasileiro" funcionem
+    // Faz com que a busca funcione com espaços
     const busca = String(termo).trim();
     if (busca.length === 0) {
       return res.json([]);
@@ -245,7 +251,7 @@ app.get('/public/substances/suggestions', async (req: Request, res: Response) =>
   }
 });
 
-// 📄 ROTA 2: Ficha Técnica (O que aparece quando o usuário clica em uma planta)
+// Exibir características dos PNs
 app.get('/public/substances/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -265,11 +271,11 @@ app.get('/public/substances/:id', async (req: Request, res: Response) => {
   }
 });
 
-// 📚 ROTA 3: Catálogo Geral (Para listar tudo na página inicial do site)
+// Exibir catálogo geral de todas as substâncias do banco
 app.get('/public/substances', async (req: Request, res: Response) => {
   try {
     const todas = await prisma.substances.findMany({
-      orderBy: { nome: 'asc' } // Organiza de A a Z
+      orderBy: { nome: 'asc' } 
     });
     res.json(todas);
   } catch (error) {

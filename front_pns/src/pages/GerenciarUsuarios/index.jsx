@@ -7,12 +7,12 @@ function GerenciarUsuarios() {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  // 🛡️ SEGURANÇA: Só Super Admin entra aqui
+  // Acesso apenas pra superadmins
   useEffect(() => {
     const token = localStorage.getItem('token');
     const nivel = localStorage.getItem('nivel');
     if (!token || nivel !== 'super_administrador') {
-      navigate('/PainelControle'); // Ajustado para a rota correta que você usa
+      navigate('/PainelControle'); 
     }
   }, [navigate]);
 
@@ -32,7 +32,7 @@ function GerenciarUsuarios() {
 
   useEffect(() => { fetchUsuarios(); }, []);
 
-  // 🗑️ DELETAR USUÁRIO
+  // Rota para deletar usuário
   const handleDelete = async (id) => {
     if (!confirm("Tem certeza que deseja remover este administrador?")) return;
     const token = localStorage.getItem('token');
@@ -40,7 +40,7 @@ function GerenciarUsuarios() {
       await axios.delete(`http://localhost:3000/admins/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      fetchUsuarios(); // Recarrega a lista
+      fetchUsuarios(); // Atualiza a lista de usuários
     } catch (error) {
       alert("Erro ao remover usuário.");
     }
@@ -63,9 +63,7 @@ function GerenciarUsuarios() {
         </div>
       </div>
 
-      {/* ATUALIZAÇÃO DE RESPONSIVIDADE:
-          O container abaixo permite o scroll horizontal apenas na tabela 
-      */}
+      {/* Scroll horizontal na tabela em mobile ou telas menores*/}
       <div className="bg-white shadow-md rounded-lg border overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left min-w-[600px]">
@@ -106,7 +104,7 @@ function GerenciarUsuarios() {
         )}
       </div>
 
-      {/* Aviso visual para o usuário mobile */}
+      {/* Aviso visual para o usuário mobile/telas menores */}
       <p className="text-[10px] text-gray-400 mt-2 text-center sm:hidden italic">
         * Deslize para o lado para ver todas as informações
       </p>

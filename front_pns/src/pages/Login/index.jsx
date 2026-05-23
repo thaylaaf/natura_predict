@@ -18,17 +18,17 @@ function Login() {
         senha: password 
       });
 
-      // 1. Capturamos o 'mudar_senha' que vem do backend atualizado
+      // Pega dados da senha atualizada no banco
       const { token, nome, nivel, mudar_senha } = response.data;
 
-      // 2. Guardamos os dados no localStorage
+      // Guardamos os dados no localStorage
       localStorage.setItem('token', token);
       localStorage.setItem('usuarioNome', nome);
       localStorage.setItem('nivel', nivel);
 
-      // 3. Lógica de Redirecionamento:
+      // Redirecionamento para acesso
       if (mudar_senha === true) {
-        // Se for o primeiro acesso, manda para definir nova senha
+        // Se for primeiro acesso, manda para definir nova senha
         navigate('/DefinirSenha'); 
       } else {
         // Se já mudou a senha antes, vai para o painel normal

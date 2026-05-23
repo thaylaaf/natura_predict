@@ -22,13 +22,12 @@ function AtualizarSenha() {
     e.preventDefault();
     setError('');
 
-    // 1. Validação de igualdade
+    // Validação de igualdade
     if (novaSenha !== confirmarSenha) {
       return setError('As senhas não coincidem.');
     }
 
-    // 2. Validação de Força da Senha (REGEX)
-    // Pelo menos 6 caracteres, 1 Maiúscula, 1 Número e 1 Caractere Especial
+    // Validação de Força da Senha, pelo menos 6 caracteres, 1 Maiúscula, 1 Número e 1 Caractere Especial
     const senhaForteRegex = /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+={}\[\]:;<>|./?-]).{6,}$/;
     
     if (!senhaForteRegex.test(novaSenha)) {
@@ -38,7 +37,6 @@ function AtualizarSenha() {
     try {
       const token = localStorage.getItem('token');
       
-      // 3. Envio para o backend
       await axios.put('http://localhost:3000/auth/atualizar-senha', 
         { novaSenha: novaSenha },
         { headers: { Authorization: `Bearer ${token}` } }
@@ -46,13 +44,11 @@ function AtualizarSenha() {
 
       setSuccess(true);
       
-      // IMPORTANTE: Limpamos os dados antigos para forçar o sistema a reconhecer o novo status no próximo login
-      // ou atualizamos o localStorage se o seu App depender disso globalmente.
+      // Força sistema a reconhecer se é primeiro login
       localStorage.setItem('mudar_senha', 'false');
 
       setTimeout(() => {
-        // Sugestão: Redirecionar para o Login para o usuário validar a nova senha
-        // Ou para o Painel, caso você já tenha o token válido.
+        // Redirecionar para o Login para o usuário validar a nova senha ou para o Painel Administrativo, caso já tenha o token válido.
         navigate('/PainelControle'); 
       }, 2000);
 

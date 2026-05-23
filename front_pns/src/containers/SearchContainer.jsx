@@ -10,7 +10,7 @@ const SearchContainer = () => {
   const [error, setError] = useState(false); 
   const [searchPerformed, setSearchPerformed] = useState(false); 
 
-  // ✨ NOVIDADE: Função que limpa os avisos ao digitar
+  // Limpa os avisos da barra de pesquisa ao digitar
   const handleInputChange = (newValue) => {
     setSearchTerm(newValue);
     
@@ -18,7 +18,7 @@ const SearchContainer = () => {
     setSearchPerformed(false); 
     setError(false);
 
-    // Opcional: Limpa os resultados se o campo ficar vazio
+    // Limpa os resultados se o campo ficar vazio
     if (newValue.trim() === '') {
       setResults([]);
     }
@@ -53,7 +53,7 @@ const SearchContainer = () => {
       <div className="flex flex-col items-center gap-4 w-full max-w-xl">
         <SearchBar 
           searchTerm={searchTerm} 
-          setSearchTerm={handleInputChange} // <-- Usando a função de controle aqui
+          setSearchTerm={handleInputChange} 
           placeholder="Pesquise por nome, fórmula, SMILES ou uso..."
         />
       </div>
@@ -74,7 +74,6 @@ const SearchContainer = () => {
           </div>
         )}
 
-        {/* Agora esta mensagem some assim que handleInputChange é disparado */}
         {searchPerformed && results.length === 0 && !error && (
           <div className="p-6 bg-gray-50 border border-dashed border-gray-300 text-gray-500 rounded-lg text-center italic">
             Não encontramos nenhuma substância para "{searchTerm}". <br/>

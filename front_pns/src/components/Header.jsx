@@ -14,15 +14,12 @@ const Header = () => {
   };
 
   return (
-    // Ajustado: p-4 em telas pequenas e p-13 em telas grandes. h-auto para não cortar conteúdo.
     <header className="flex justify-between items-center px-4 md:px-13 bg-[#0F7A73] h-[90px] w-full">
       
-      {/* Logo e Texto: gap reduzido no mobile */}
       <Link to="/" className="flex items-center gap-2 md:gap-5.5 hover:opacity-90 transition-opacity shrink-0">
         <img
           src={logo}
           alt="Logo NaturaPREDICT"
-          // Ajustado: h-[40px] no mobile e h-[60px] no desktop
           className="h-[40px] md:h-[60px] w-auto"
         />
         <span className="text-white text-sm md:text-lg font-light tracking-wide">
@@ -30,11 +27,9 @@ const Header = () => {
         </span>
       </Link>
 
-      {/* Nav: gap reduzido drasticamente no mobile */}
       <nav className="flex gap-3 md:gap-12 items-center">
         <Link
           to="/navegacao"
-          // Ajustado: texto menor no mobile (text-xs)
           className="text-white no-underline text-[12px] sm:text-xs md:text-base font-light tracking-wide transition hover:underline whitespace-nowrap"
         >
           NAVEGAR

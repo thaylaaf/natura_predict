@@ -14,7 +14,6 @@ function Home() {
         destacando suas propriedades.
       </p>
 
-      {/* A busca entra aqui, logo abaixo do texto */}
       <SearchContainer />
     </div>
   );

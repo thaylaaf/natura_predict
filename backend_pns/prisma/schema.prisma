@@ -1,36 +1,30 @@
-// Este é o arquivo prisma/schema.prisma
-
-// Define o "motor" do Prisma
 generator client {
   provider = "prisma-client-js"
 }
 
-// Aponta para o seu banco de dados (usando a senha do .env)
+// Aponta para o bd
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-// ------------------------------------------
-// AQUI COMEÇA A SUA LÓGICA
-// ------------------------------------------
 
-// Modelo (Tabela) de Administradores
+//Tabela de Administradores
 model Admins {
   id              Int      @id @default(autoincrement())
   email           String   @unique
-  nome            String?  // O "?" permite que comece vazio (null)
-  senha           String?  // O "?" permite que comece vazio (null)
+  nome            String?  // começa vazio
+  senha           String?  // começa vazio 
   nivel           String   // "super_administrador" ou "administrador"
   mudar_senha     Boolean  @default(true) 
   token_ativacao  String?  @unique
   created_at      DateTime @default(now())
 }
 
-// Modelo (Tabela) de Substâncias
+// Tabela de Substâncias
 model substances {
   id                           Int      @id @default(autoincrement())
-  nome                         String   // Ex: "Morfina" (Nome popular ou principal)
+  nome                         String   
   nome_quimico                 String
   formula_molecular            String
   smile                        String  // SMILES string

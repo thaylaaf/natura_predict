@@ -9,7 +9,7 @@ function Navegacao() {
   useEffect(() => {
     const fetchSubstances = async () => {
       try {
-        // Usamos a mesma rota pública que o seu Painel usa para listar
+        // Mesma rota pública que o Painel usa para listar
         const response = await axios.get('http://localhost:3000/public/substances');
         setSubstances(response.data);
       } catch (error) {
@@ -30,7 +30,6 @@ function Navegacao() {
         Catálogo de Ativos Naturais
       </h1>
 
-      {/* Grid de Cards para uma visualização mais amigável que a tabela do admin */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {substances.map((sub) => (
           <Link 

@@ -55,7 +55,7 @@ const MoleculeDisplay = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
-        {/* Lado Esquerdo: Identificação e Química */}
+        {/* Fórmula molecular, estrutura, propriedades físico quimicas (organizadas do lado direito)*/}
         <div className="space-y-6">
           <section className="bg-slate-50 p-5 rounded-lg border-l-4 border-teal-500">
             <h2 className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-2">Fórmula Molecular</h2>
@@ -75,7 +75,7 @@ const MoleculeDisplay = () => {
           </section>
         </div>
 
-        {/* Lado Direito: Biologia e Uso */}
+        {/* Atividade biológica, origem, uso tradicionar (organizadas lado esquerdo) */}
         <div className="space-y-6">
           <section className="bg-teal-50 p-5 rounded-lg border-l-4 border-[#0F7A73]">
             <h2 className="text-sm font-bold text-[#0F7A73] uppercase tracking-widest mb-2">Atividade Biológica</h2>
