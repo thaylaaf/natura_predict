@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import SearchBar from '../components/SearchBar'; 
+import SearchBar from './SearchBar'; 
 
 const SearchContainer = () => {
   const [searchTerm, setSearchTerm] = useState('');

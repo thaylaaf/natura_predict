@@ -1,0 +1,30 @@
+services:
+  db:
+  # Serviço 1: DB PostgreSQL
+    image: postgres:15-alpine
+    container_name: natura_predict_db
+    restart: always
+    environment:
+      POSTGRES_DB: natura_predict
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+# Serviço 2: pgAdmin
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: natura_predict_pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - db # Garante que o pgAdmin só inicie depois do banco de dados
+
+volumes:
+  postgres_data:
