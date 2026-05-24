@@ -1,5 +1,5 @@
 import React from 'react';
-import SearchContainer from '../../containers/SearchContainer';
+import SearchContainer from '../components/SearchContainer';
 
 function Home() {
   return (
