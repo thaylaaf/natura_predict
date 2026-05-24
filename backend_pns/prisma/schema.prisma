@@ -10,7 +10,7 @@ datasource db {
 
 
 //Tabela de Administradores
-model Admins {
+model admins {
   id              Int      @id @default(autoincrement())
   email           String   @unique
   nome            String?  // começa vazio
