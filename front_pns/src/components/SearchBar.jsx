@@ -2,8 +2,8 @@
 import React from 'react';
 import { FaSearch } from 'react-icons/fa';
 
-const SearchBar = ({ searchTerm, setSearchTerm }) => {
-  const placeholderText = "Pesquise por nome, fórmula, SMILES...";
+const SearchBar = ({ searchTerm, setSearchTerm, placeholder }) => {
+  const placeholderText = placeholder || "Pesquise por nome, fórmula, SMILES...";
 
   const handleChange = (e) => {
     setSearchTerm(e.target.value);

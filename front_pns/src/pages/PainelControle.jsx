@@ -2,6 +2,62 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
+const ArrayFieldInput = ({ label, items = [], onAdd, onRemove }) => {
+  const [inputValue, setInputValue] = useState('');
+
+  const handleAdd = () => {
+    if (inputValue.trim()) {
+      onAdd(inputValue.trim());
+      setInputValue('');
+    }
+  };
+
+  return (
+    <div className="space-y-1.5 w-full">
+      <label className="block text-xs font-semibold text-gray-600">{label}</label>
+      <div className="flex gap-2">
+        <input
+          placeholder={`Adicionar ${label.toLowerCase()}...`}
+          className="border p-2 rounded flex-grow text-sm bg-white"
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleAdd();
+            }
+          }}
+        />
+        <button
+          type="button"
+          onClick={handleAdd}
+          className="bg-teal-700 text-white px-3 py-2 rounded text-sm hover:bg-teal-800 font-bold transition-all"
+        >
+          +
+        </button>
+      </div>
+      <div className="flex flex-wrap gap-1 mt-1 max-h-24 overflow-y-auto">
+        {items && items.length > 0 ? (
+          items.map((item, idx) => (
+            <span key={idx} className="inline-flex items-center gap-1 bg-gray-50 border border-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded font-medium">
+              {item}
+              <button
+                type="button"
+                onClick={() => onRemove(idx)}
+                className="text-red-500 font-bold hover:text-red-700 ml-1 select-none focus:outline-none"
+              >
+                ×
+              </button>
+            </span>
+          ))
+        ) : (
+          <span className="text-[10px] text-gray-400 italic">Lista vazia</span>
+        )}
+      </div>
+    </div>
+  );
+};
+
 function PainelControle() {
   const [substances, setSubstances] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,9 +74,16 @@ function PainelControle() {
     nome_quimico: '',
     formula_molecular: '',
     smile: '',
-    propriedades_fisico_quimicas: '', 
+    mw: '',
+    mlogp: '',
+    nhbdon: '',
+    nhbacc: '',
+    rbn: '',
+    tpsa: '',
     atividade_biologica: '',          
-    origem: '',
+    familia: [],
+    especie: [],
+    genero: [],
     uso_tradicional: ''
   });
 
@@ -75,7 +138,16 @@ function PainelControle() {
     e.preventDefault();
     const token = localStorage.getItem('token');
     try {
-      await axios.put(`http://localhost:3000/substances/${currentSubstance.id}`, currentSubstance, {
+      const payload = {
+        ...currentSubstance,
+        mw: parseFloat(currentSubstance.mw),
+        mlogp: parseFloat(currentSubstance.mlogp),
+        nhbdon: parseFloat(currentSubstance.nhbdon),
+        nhbacc: parseFloat(currentSubstance.nhbacc),
+        rbn: parseFloat(currentSubstance.rbn),
+        tpsa: parseFloat(currentSubstance.tpsa)
+      };
+      await axios.put(`http://localhost:3000/substances/${currentSubstance.id}`, payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setIsEditing(false);
@@ -88,15 +160,25 @@ function PainelControle() {
     e.preventDefault();
     const token = localStorage.getItem('token');
     try {
-      await axios.post('http://localhost:3000/substances', newSubstance, {
+      const payload = {
+        ...newSubstance,
+        mw: parseFloat(newSubstance.mw),
+        mlogp: parseFloat(newSubstance.mlogp),
+        nhbdon: parseFloat(newSubstance.nhbdon),
+        nhbacc: parseFloat(newSubstance.nhbacc),
+        rbn: parseFloat(newSubstance.rbn),
+        tpsa: parseFloat(newSubstance.tpsa)
+      };
+      await axios.post('http://localhost:3000/substances', payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert("Substância cadastrada com sucesso!");
       setIsAdding(false);
       setNewSubstance({ 
         nome: '', nome_quimico: '', formula_molecular: '', smile: '', 
-        propriedades_fisico_quimicas: '', atividade_biologica: '', 
-        origem: '', uso_tradicional: '' 
+        mw: '', mlogp: '', nhbdon: '', nhbacc: '', rbn: '', tpsa: '',
+        atividade_biologica: '', 
+        familia: [], especie: [], genero: [], uso_tradicional: '' 
       });
       fetchSubstances();
     } catch (error) {
@@ -198,9 +280,62 @@ function PainelControle() {
               <input placeholder="Fórmula Molecular" className="border p-2 rounded" onChange={(e) => setNewSubstance({...newSubstance, formula_molecular: e.target.value})} required />
               <input placeholder="SMILES" className="border p-2 rounded" onChange={(e) => setNewSubstance({...newSubstance, smile: e.target.value})} required />
             </div>
-            <input placeholder="Origem / Família" className="w-full border p-2 rounded" onChange={(e) => setNewSubstance({...newSubstance, origem: e.target.value})} required />
-            <textarea placeholder="Propriedades Físico-Químicas" className="w-full border p-2 rounded h-20" onChange={(e) => setNewSubstance({...newSubstance, propriedades_fisico_quimicas: e.target.value})} required />
-            <textarea placeholder="Atividade Biológica" className="w-full border p-2 rounded h-20" onChange={(e) => setNewSubstance({...newSubstance, atividade_biologica: e.target.value})} required />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border">
+              <ArrayFieldInput 
+                label="Família" 
+                items={newSubstance.familia} 
+                onAdd={(val) => setNewSubstance({...newSubstance, familia: [...newSubstance.familia, val]})} 
+                onRemove={(idx) => setNewSubstance({...newSubstance, familia: newSubstance.familia.filter((_, i) => i !== idx)})} 
+              />
+              <ArrayFieldInput 
+                label="Gênero" 
+                items={newSubstance.genero} 
+                onAdd={(val) => setNewSubstance({...newSubstance, genero: [...newSubstance.genero, val]})} 
+                onRemove={(idx) => setNewSubstance({...newSubstance, genero: newSubstance.genero.filter((_, i) => i !== idx)})} 
+              />
+              <ArrayFieldInput 
+                label="Espécie" 
+                items={newSubstance.especie} 
+                onAdd={(val) => setNewSubstance({...newSubstance, especie: [...newSubstance.especie, val]})} 
+                onRemove={(idx) => setNewSubstance({...newSubstance, especie: newSubstance.especie.filter((_, i) => i !== idx)})} 
+              />
+            </div>
+            <div className="bg-slate-50 p-4 rounded-lg border space-y-3">
+              <h3 className="text-sm font-semibold text-teal-700">Propriedades Físico-Químicas</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs text-gray-500 font-medium">MW (Peso Molecular)</label>
+                  <div className="flex items-center gap-1">
+                    <input type="number" step="any" placeholder="ex: 180.16" className="border p-2 rounded flex-grow text-sm bg-white" value={newSubstance.mw} onChange={(e) => setNewSubstance({...newSubstance, mw: e.target.value})} required />
+                    <span className="text-xs text-gray-500 font-medium whitespace-nowrap bg-gray-100 border p-2 rounded">g/mol</span>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs text-gray-500 font-medium">MLOGP (Lipofilicidade)</label>
+                  <input type="number" step="any" placeholder="ex: -0.4" className="border p-2 rounded text-sm bg-white" value={newSubstance.mlogp} onChange={(e) => setNewSubstance({...newSubstance, mlogp: e.target.value})} required />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs text-gray-500 font-medium">nHBDon (Doadores H-Bond)</label>
+                  <input type="number" step="any" placeholder="ex: 5" className="border p-2 rounded text-sm bg-white" value={newSubstance.nhbdon} onChange={(e) => setNewSubstance({...newSubstance, nhbdon: e.target.value})} required />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs text-gray-500 font-medium">nHBAcc (Aceitadores H-Bond)</label>
+                  <input type="number" step="any" placeholder="ex: 10" className="border p-2 rounded text-sm bg-white" value={newSubstance.nhbacc} onChange={(e) => setNewSubstance({...newSubstance, nhbacc: e.target.value})} required />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs text-gray-500 font-medium">RBN (Ligações Rotacionáveis)</label>
+                  <input type="number" step="any" placeholder="ex: 4" className="border p-2 rounded text-sm bg-white" value={newSubstance.rbn} onChange={(e) => setNewSubstance({...newSubstance, rbn: e.target.value})} required />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs text-gray-500 font-medium">TPSA (Área de Superfície Polar)</label>
+                  <div className="flex items-center gap-1">
+                    <input type="number" step="any" placeholder="ex: 140.2" className="border p-2 rounded flex-grow text-sm bg-white" value={newSubstance.tpsa} onChange={(e) => setNewSubstance({...newSubstance, tpsa: e.target.value})} required />
+                    <span className="text-xs text-gray-500 font-medium whitespace-nowrap bg-gray-100 border p-2 rounded">Å²</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <textarea placeholder="Atividade Biológica" className="w-full border p-2 rounded h-20 bg-white" onChange={(e) => setNewSubstance({...newSubstance, atividade_biologica: e.target.value})} required />
             <textarea placeholder="Uso Tradicional" className="w-full border p-2 rounded h-20" onChange={(e) => setNewSubstance({...newSubstance, uso_tradicional: e.target.value})} required />
             <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t">
               <button type="submit" className="flex-1 bg-teal-700 text-white font-bold py-2 rounded order-1 sm:order-none">Cadastrar</button>
@@ -216,7 +351,7 @@ function PainelControle() {
             <thead className="bg-gray-100 font-bold">
               <tr>
                 <th className="p-4 border-b">Nome</th>
-                <th className="p-4 border-b">Origem</th>
+                <th className="p-4 border-b">Família</th>
                 <th className="p-4 border-b text-center">Ações</th>
               </tr>
             </thead>
@@ -224,7 +359,7 @@ function PainelControle() {
               {substances.map((sub) => (
                 <tr key={sub.id} className="hover:bg-gray-50 border-b">
                   <td className="p-4 text-sm">{sub.nome}</td>
-                  <td className="p-4 text-sm">{sub.origem}</td>
+                  <td className="p-4 text-sm">{sub.familia?.join(', ') || ''}</td>
                   <td className="p-4 text-center space-x-4">
                     <button onClick={() => { setCurrentSubstance(sub); setIsEditing(true); }} className="text-blue-600 hover:underline text-sm">Editar</button>
                     <button onClick={() => handleDelete(sub.id)} className="text-red-600 hover:underline text-sm">Excluir</button>
@@ -250,9 +385,62 @@ function PainelControle() {
               <input className="border p-2 rounded" value={currentSubstance.formula_molecular} onChange={(e) => setCurrentSubstance({...currentSubstance, formula_molecular: e.target.value})} />
               <input className="border p-2 rounded" value={currentSubstance.smile} onChange={(e) => setCurrentSubstance({...currentSubstance, smile: e.target.value})} />
             </div>
-            <input className="w-full border p-2 rounded" value={currentSubstance.origem} onChange={(e) => setCurrentSubstance({...currentSubstance, origem: e.target.value})} />
-            <textarea className="w-full border p-2 rounded h-20" value={currentSubstance.propriedades_fisico_quimicas} onChange={(e) => setCurrentSubstance({...currentSubstance, propriedades_fisico_quimicas: e.target.value})} />
-            <textarea className="w-full border p-2 rounded h-20" value={currentSubstance.atividade_biologica} onChange={(e) => setCurrentSubstance({...currentSubstance, atividade_biologica: e.target.value})} />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border">
+              <ArrayFieldInput 
+                label="Família" 
+                items={currentSubstance.familia} 
+                onAdd={(val) => setCurrentSubstance({...currentSubstance, familia: [...(currentSubstance.familia || []), val]})} 
+                onRemove={(idx) => setCurrentSubstance({...currentSubstance, familia: (currentSubstance.familia || []).filter((_, i) => i !== idx)})} 
+              />
+              <ArrayFieldInput 
+                label="Gênero" 
+                items={currentSubstance.genero} 
+                onAdd={(val) => setCurrentSubstance({...currentSubstance, genero: [...(currentSubstance.genero || []), val]})} 
+                onRemove={(idx) => setCurrentSubstance({...currentSubstance, genero: (currentSubstance.genero || []).filter((_, i) => i !== idx)})} 
+              />
+              <ArrayFieldInput 
+                label="Espécie" 
+                items={currentSubstance.especie} 
+                onAdd={(val) => setCurrentSubstance({...currentSubstance, especie: [...(currentSubstance.especie || []), val]})} 
+                onRemove={(idx) => setCurrentSubstance({...currentSubstance, especie: (currentSubstance.especie || []).filter((_, i) => i !== idx)})} 
+              />
+            </div>
+            <div className="bg-slate-50 p-4 rounded-lg border space-y-3">
+              <h3 className="text-sm font-semibold text-teal-700">Propriedades Físico-Químicas</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs text-gray-500 font-medium">MW (Peso Molecular)</label>
+                  <div className="flex items-center gap-1">
+                    <input type="number" step="any" className="border p-2 rounded flex-grow text-sm bg-white" value={currentSubstance.mw ?? ''} onChange={(e) => setCurrentSubstance({...currentSubstance, mw: e.target.value})} required />
+                    <span className="text-xs text-gray-500 font-medium whitespace-nowrap bg-gray-100 border p-2 rounded">g/mol</span>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs text-gray-500 font-medium">MLOGP (Lipofilicidade)</label>
+                  <input type="number" step="any" className="border p-2 rounded text-sm bg-white" value={currentSubstance.mlogp ?? ''} onChange={(e) => setCurrentSubstance({...currentSubstance, mlogp: e.target.value})} required />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs text-gray-500 font-medium">nHBDon (Doadores H-Bond)</label>
+                  <input type="number" step="any" className="border p-2 rounded text-sm bg-white" value={currentSubstance.nhbdon ?? ''} onChange={(e) => setCurrentSubstance({...currentSubstance, nhbdon: e.target.value})} required />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs text-gray-500 font-medium">nHBAcc (Aceitadores H-Bond)</label>
+                  <input type="number" step="any" className="border p-2 rounded text-sm bg-white" value={currentSubstance.nhbacc ?? ''} onChange={(e) => setCurrentSubstance({...currentSubstance, nhbacc: e.target.value})} required />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs text-gray-500 font-medium">RBN (Ligações Rotacionáveis)</label>
+                  <input type="number" step="any" className="border p-2 rounded text-sm bg-white" value={currentSubstance.rbn ?? ''} onChange={(e) => setCurrentSubstance({...currentSubstance, rbn: e.target.value})} required />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs text-gray-500 font-medium">TPSA (Área de Superfície Polar)</label>
+                  <div className="flex items-center gap-1">
+                    <input type="number" step="any" className="border p-2 rounded flex-grow text-sm bg-white" value={currentSubstance.tpsa ?? ''} onChange={(e) => setCurrentSubstance({...currentSubstance, tpsa: e.target.value})} required />
+                    <span className="text-xs text-gray-500 font-medium whitespace-nowrap bg-gray-100 border p-2 rounded">Å²</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <textarea className="w-full border p-2 rounded h-20 bg-white" value={currentSubstance.atividade_biologica} onChange={(e) => setCurrentSubstance({...currentSubstance, atividade_biologica: e.target.value})} />
             <textarea className="w-full border p-2 rounded h-20" value={currentSubstance.uso_tradicional} onChange={(e) => setCurrentSubstance({...currentSubstance, uso_tradicional: e.target.value})} />
             <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t">
               <button type="submit" className="flex-1 bg-teal-700 text-white font-bold py-2 rounded order-1 sm:order-none">Salvar Alterações</button>

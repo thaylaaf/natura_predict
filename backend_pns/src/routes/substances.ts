@@ -51,29 +51,38 @@ router.get('/public/substances/suggestions', async (req: Request, res: Response)
       return res.json([]);
     }
 
-    const busca = String(termo).trim();
-    if (busca.length === 0) {
+    const termos = String(termo)
+      .split(',')
+      .map(t => t.trim())
+      .filter(t => t.length > 0);
+
+    if (termos.length === 0) {
       return res.json([]);
+    }
+
+    const conditions: any[] = [];
+    for (const term of termos) {
+      conditions.push(
+        { nome: { contains: term, mode: 'insensitive' } },
+        { nome_quimico: { contains: term, mode: 'insensitive' } },
+        { formula_molecular: { contains: term, mode: 'insensitive' } },
+        { smile: { contains: term, mode: 'insensitive' } },
+        { atividade_biologica: { contains: term, mode: 'insensitive' } },
+        { familia: { has: term } },
+        { especie: { has: term } },
+        { genero: { has: term } },
+        { uso_tradicional: { contains: term, mode: 'insensitive' } }
+      );
     }
 
     const resultados = await prisma.substances.findMany({
       where: {
-        OR: [
-          { nome: { contains: busca, mode: 'insensitive' } },
-          { nome_quimico: { contains: busca, mode: 'insensitive' } },
-          { formula_molecular: { contains: busca, mode: 'insensitive' } },
-          { smile: { contains: busca, mode: 'insensitive' } },
-          { propriedades_fisico_quimicas: { contains: busca, mode: 'insensitive' } },
-          { atividade_biologica: { contains: busca, mode: 'insensitive' } },
-          { origem: { contains: busca, mode: 'insensitive' } },
-          { uso_tradicional: { contains: busca, mode: 'insensitive' } },
-        ]
+        OR: conditions
       },
       select: {
         id: true,
         nome: true,
-        origem: true,
-        propriedades_fisico_quimicas: true 
+        familia: true
       },
       take: 10
     });

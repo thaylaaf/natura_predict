@@ -70,4 +70,36 @@ router.delete('/admins/:id', verificarToken, async (req: any, res: Response) => 
   }
 });
 
+// Redefinir senha de um administrador para a padrão
+router.put('/admins/:id/reset-password', verificarToken, async (req: any, res: Response) => {
+  try {
+    if (req.usuarioLogado.nivel !== 'super_administrador') {
+      return res.status(403).json({ erro: "Acesso negado." });
+    }
+
+    const adminId = Number(req.params.id);
+    const targetAdmin = await prisma.admins.findUnique({ where: { id: adminId } });
+    if (!targetAdmin) {
+      return res.status(404).json({ erro: "Administrador não encontrado." });
+    }
+
+    const senhaPadrao = "Mudar@123";
+    const salt = await bcrypt.genSalt(10);
+    const senhaHash = await bcrypt.hash(senhaPadrao, salt);
+
+    await prisma.admins.update({
+      where: { id: adminId },
+      data: {
+        senha: senhaHash,
+        mudar_senha: true
+      }
+    });
+
+    res.json({ mensagem: "Senha redefinida com sucesso!" });
+  } catch (error) {
+    res.status(500).json({ erro: "Erro ao redefinir senha." });
+  }
+});
+
 export default router;
+

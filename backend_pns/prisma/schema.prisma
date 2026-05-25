@@ -2,36 +2,39 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// Aponta para o bd
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-
-//Tabela de Administradores
 model admins {
-  id              Int      @id @default(autoincrement())
-  email           String   @unique
-  nome            String?  // começa vazio
-  senha           String?  // começa vazio 
-  nivel           String   // "super_administrador" ou "administrador"
-  mudar_senha     Boolean  @default(true) 
-  token_ativacao  String?  @unique
-  created_at      DateTime @default(now())
+  id             Int      @id @default(autoincrement())
+  email          String   @unique
+  nome           String?
+  senha          String?
+  nivel          String
+  mudar_senha    Boolean  @default(true)
+  token_ativacao String?  @unique
+  created_at     DateTime @default(now())
 }
 
-// Tabela de Substâncias
 model substances {
   id                           Int      @id @default(autoincrement())
-  nome                         String   
+  nome                         String
   nome_quimico                 String
   formula_molecular            String
-  smile                        String  // SMILES string
-  propriedades_fisico_quimicas String
-  atividade_biologica          String
-  origem                       String
+  smile                        String
   uso_tradicional              String
   created_at                   DateTime @default(now())
   updated_at                   DateTime @updatedAt
+  atividade_biologica          String
+  mw                           Float?
+  mlogp                        Float?
+  nhbdon                       Float?
+  nhbacc                       Float?
+  rbn                          Float?
+  tpsa                         Float?
+  especie                      String[]
+  familia                      String[]
+  genero                       String[]
 }

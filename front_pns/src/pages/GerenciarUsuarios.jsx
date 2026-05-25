@@ -46,6 +46,21 @@ function GerenciarUsuarios() {
     }
   };
 
+  // Rota para redefinir senha do usuário
+  const handleResetPassword = async (id, nome) => {
+    if (!confirm(`Tem certeza que deseja redefinir a senha de "${nome}" para a senha padrão "Mudar@123"?`)) return;
+    const token = localStorage.getItem('token');
+    try {
+      await axios.put(`http://localhost:3000/admins/${id}/reset-password`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      alert(`Senha de "${nome}" redefinida com sucesso para "Mudar@123"!`);
+      fetchUsuarios();
+    } catch (error) {
+      alert(error.response?.data?.erro || "Erro ao redefinir senha do usuário.");
+    }
+  };
+
   if (loading) return <div className="p-10 text-center">Carregando usuários...</div>;
 
   return (
@@ -83,7 +98,13 @@ function GerenciarUsuarios() {
                   <td className="p-4 text-sm capitalize">
                     {user.nivel ? user.nivel.replace('_', ' ') : ''}
                   </td>
-                  <td className="p-4 text-center">
+                  <td className="p-4 text-center space-x-4">
+                    <button 
+                      onClick={() => handleResetPassword(user.id, user.nome)} 
+                      className="text-teal-700 hover:underline text-sm font-medium"
+                    >
+                      Redefinir Senha
+                    </button>
                     <button 
                       onClick={() => handleDelete(user.id)} 
                       className="text-red-600 hover:underline text-sm font-medium"

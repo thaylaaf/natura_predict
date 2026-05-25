@@ -70,8 +70,33 @@ const MoleculeDisplay = () => {
           </section>
 
           <section className="bg-slate-50 p-5 rounded-lg border-l-4 border-teal-500">
-            <h2 className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-2">Propriedades Físico-Químicas</h2>
-            <p className="text-gray-700 leading-relaxed">{moleculeData.propriedades_fisico_quimicas}</p>
+            <h2 className="text-sm font-bold text-teal-700 uppercase tracking-widest mb-3">Propriedades Físico-Químicas</h2>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-white p-3 rounded border border-gray-100 shadow-sm">
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Peso Molecular (MW)</span>
+                <span className="text-base font-bold text-gray-800">{moleculeData.mw} <span className="text-xs font-normal text-gray-500">g/mol</span></span>
+              </div>
+              <div className="bg-white p-3 rounded border border-gray-100 shadow-sm">
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Lipofilicidade (MLOGP)</span>
+                <span className="text-base font-bold text-gray-800">{moleculeData.mlogp}</span>
+              </div>
+              <div className="bg-white p-3 rounded border border-gray-100 shadow-sm">
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Doadores H-Bond (nHBDon)</span>
+                <span className="text-base font-bold text-gray-800">{moleculeData.nhbdon}</span>
+              </div>
+              <div className="bg-white p-3 rounded border border-gray-100 shadow-sm">
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Aceitadores H-Bond (nHBAcc)</span>
+                <span className="text-base font-bold text-gray-800">{moleculeData.nhbacc}</span>
+              </div>
+              <div className="bg-white p-3 rounded border border-gray-100 shadow-sm">
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Pontes Rotacionáveis (RBN)</span>
+                <span className="text-base font-bold text-gray-800">{moleculeData.rbn}</span>
+              </div>
+              <div className="bg-white p-3 rounded border border-gray-100 shadow-sm">
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Área Polar (TPSA)</span>
+                <span className="text-base font-bold text-gray-800">{moleculeData.tpsa} <span className="text-xs font-normal text-gray-500">Å²</span></span>
+              </div>
+            </div>
           </section>
         </div>
 
@@ -83,8 +108,45 @@ const MoleculeDisplay = () => {
           </section>
 
           <section className="bg-teal-50 p-5 rounded-lg border-l-4 border-[#0F7A73]">
-            <h2 className="text-sm font-bold text-[#0F7A73] uppercase tracking-widest mb-2">Origem / Ocorrência</h2>
-            <p className="text-gray-700 leading-relaxed">{moleculeData.origem}</p>
+            <h2 className="text-sm font-bold text-[#0F7A73] uppercase tracking-widest mb-2">Origem/Família</h2>
+            <div className="space-y-3 mt-1">
+              <div>
+                <span className="font-semibold text-xs text-gray-500 uppercase block tracking-wider">Família</span>
+                <div className="flex flex-wrap gap-1 mt-1">
+                  {moleculeData.familia && moleculeData.familia.length > 0 ? (
+                    moleculeData.familia.map(f => (
+                      <span key={f} className="inline-block bg-teal-100 text-teal-800 text-xs px-2.5 py-1 rounded font-medium">{f}</span>
+                    ))
+                  ) : (
+                    <span className="text-sm text-gray-400 italic">Não informada</span>
+                  )}
+                </div>
+              </div>
+              <div>
+                <span className="font-semibold text-xs text-gray-500 uppercase block tracking-wider">Gênero</span>
+                <div className="flex flex-wrap gap-1 mt-1">
+                  {moleculeData.genero && moleculeData.genero.length > 0 ? (
+                    moleculeData.genero.map(g => (
+                      <span key={g} className="inline-block bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded font-medium italic">{g}</span>
+                    ))
+                  ) : (
+                    <span className="text-sm text-gray-400 italic">Não informado</span>
+                  )}
+                </div>
+              </div>
+              <div>
+                <span className="font-semibold text-xs text-gray-500 uppercase block tracking-wider">Espécie</span>
+                <div className="flex flex-wrap gap-1 mt-1">
+                  {moleculeData.especie && moleculeData.especie.length > 0 ? (
+                    moleculeData.especie.map(e => (
+                      <span key={e} className="inline-block bg-cyan-100 text-cyan-800 text-xs px-2.5 py-1 rounded font-medium italic">{e}</span>
+                    ))
+                  ) : (
+                    <span className="text-sm text-gray-400 italic">Não informada</span>
+                  )}
+                </div>
+              </div>
+            </div>
           </section>
 
           <section className="bg-teal-50 p-5 rounded-lg border-l-4 border-[#0F7A73]">

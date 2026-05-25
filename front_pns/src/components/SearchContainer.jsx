@@ -47,8 +47,13 @@ const SearchContainer = () => {
     }
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    handleSearch();
+  };
+
   return (
-    <div className="flex flex-col items-center gap-4 p-8">
+    <form onSubmit={handleSubmit} className="flex flex-col items-center gap-4 p-8 w-full">
       
       <div className="flex flex-col items-center gap-4 w-full max-w-xl">
         <SearchBar 
@@ -59,9 +64,9 @@ const SearchContainer = () => {
       </div>
 
       <button 
-        onClick={handleSearch}
+        type="submit"
         disabled={loading}
-        className="px-10 py-2 bg-[#0F7A73] text-white rounded-lg shadow-md transition hover:bg-[#0A5A53] disabled:bg-gray-400 font-medium"
+        className="px-10 py-2 bg-[#0F7A73] text-white rounded-lg shadow-md transition hover:bg-[#0A5A53] disabled:bg-gray-400 font-medium cursor-pointer"
       >
         {loading ? 'Buscando...' : 'Pesquisar'}
       </button>
@@ -96,7 +101,7 @@ const SearchContainer = () => {
                         {item.nome}
                       </span>
                       <span className="text-sm text-gray-500 ml-2">
-                        ({item.origem})
+                        ({item.familia?.join(', ') || ''})
                       </span>
                     </div>
                     <span className="text-gray-400 text-xs font-medium">Ver detalhes →</span>
@@ -107,7 +112,7 @@ const SearchContainer = () => {
           </div>
         )}
       </div>
-    </div>
+    </form>
   );
 };
 
