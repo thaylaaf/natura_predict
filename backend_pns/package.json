@@ -16,7 +16,8 @@
     "cors": "^2.8.6",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
-    "jsonwebtoken": "^9.0.3"
+    "jsonwebtoken": "^9.0.3",
+    "natura-predict-root": "file:.."
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
@@ -32,4 +33,3 @@
     "seed": "ts-node prisma/seed.ts"
   }
 }
-
