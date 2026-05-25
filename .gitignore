@@ -25,4 +25,4 @@ dist-ssr
 
 migration_lock.toml
 .env
-/generated/prisma
+backend_pns/prisma/generated
