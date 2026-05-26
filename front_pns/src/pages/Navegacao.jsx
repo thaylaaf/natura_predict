@@ -2,6 +2,9 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
 import SearchBar from "../components/SearchBar";
+import { 
+  FaLeaf, FaFileDownload, FaSearch, FaFlask, FaDna, FaChevronRight, FaDatabase, FaTable 
+} from "react-icons/fa";
 
 function Navegacao() {
   const [substances, setSubstances] = useState([]);
@@ -39,11 +42,9 @@ function Navegacao() {
       return;
     }
 
-    // Função auxiliar para escapar valores CSV
     const escapeCSV = (value) => {
       if (value == null) return "";
       const stringValue = String(value);
-      // Se contém vírgula, aspas ou quebra de linha, envolve em aspas e duplica aspas internas
       if (
         stringValue.includes(",") ||
         stringValue.includes('"') ||
@@ -54,13 +55,11 @@ function Navegacao() {
       return stringValue;
     };
 
-    // Função auxiliar para processar arrays
     const formatArray = (arr) => {
       if (!Array.isArray(arr) || arr.length === 0) return "";
       return arr.join("; ");
     };
 
-    // Cabeçalhos
     const headers = [
       "ID",
       "Nome",
@@ -80,7 +79,6 @@ function Navegacao() {
       "Uso Tradicional",
     ];
 
-    // Linhas de dados
     const rows = filteredSubstances.map((sub) => [
       escapeCSV(sub.id),
       escapeCSV(sub.nome),
@@ -100,13 +98,11 @@ function Navegacao() {
       escapeCSV(sub.uso_tradicional),
     ]);
 
-    // Monta o conteúdo CSV
     const csvContent = [
       headers.join(","),
       ...rows.map((row) => row.join(",")),
     ].join("\n");
 
-    // Cria e baixa o arquivo
     const blob = new Blob(["\ufeff" + csvContent], {
       type: "text/csv;charset=utf-8;",
     });
@@ -122,7 +118,6 @@ function Navegacao() {
     document.body.appendChild(link);
     link.click();
 
-    // Cleanup
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
@@ -130,7 +125,6 @@ function Navegacao() {
   useEffect(() => {
     const fetchSubstances = async () => {
       try {
-        // Mesma rota pública que o Painel usa para listar
         const response = await axios.get(
           "http://localhost:3000/public/substances",
         );
@@ -145,81 +139,134 @@ function Navegacao() {
     fetchSubstances();
   }, []);
 
-  if (loading)
-    return (
-      <div className="p-20 text-center text-teal-700 font-bold">
-        Carregando catálogo...
-      </div>
-    );
-
   return (
-    <div className="p-8 max-w-6xl mx-auto">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 border-b pb-4">
-        <h1 className="text-3xl font-light text-[#0F7A73]">
-          Catálogo de Ativos Naturais
-        </h1>
-        <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto items-stretch sm:items-center">
-          <div className="w-full sm:w-80">
-            <SearchBar
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              placeholder="Filtrar catálogo..."
-            />
-          </div>
-          <button
-            onClick={handleExportCSV}
-            className="flex items-center justify-center gap-2 bg-[#0F7A73] hover:bg-[#0A5A53] text-white px-4 py-2 rounded-lg font-medium shadow-sm transition"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-              />
-            </svg>
-            Exportar CSV
-          </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredSubstances.map((sub) => (
-          <Link
-            to={`/substance/${sub.id}`}
-            key={sub.id}
-            className="group block bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md hover:border-[#0F7A73] transition-all"
-          >
-            <h2 className="text-xl font-bold text-[#0F7A73] group-hover:underline mb-2">
-              {sub.nome}
-            </h2>
-            <p className="text-sm text-gray-600 mb-4 italic">
-              {sub.familia?.join(", ")}
+    <div className="bg-slate-50/50 min-h-screen py-10 px-4 md:px-8">
+      <div className="max-w-6xl mx-auto">
+        
+        {/* CABEÇALHO DA PÁGINA */}
+        <div className="bg-white border border-slate-200/80 rounded-3xl p-6 md:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.02)] mb-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-teal-50 border border-teal-200 rounded-full text-teal-700 text-xs font-semibold uppercase tracking-wider">
+              <FaDatabase className="w-3 h-3" /> Banco de Dados Ativo
+            </div>
+            <h1 className="text-3xl font-light text-slate-800 tracking-tight">
+              Catálogo de Ativos Naturais
+            </h1>
+            <p className="text-slate-400 text-sm font-light">
+              Explore fichas técnicas de PNs.
             </p>
-            <div className="text-xs text-gray-400 font-mono">
-              {sub.formula_molecular}
-            </div>
-            <div className="mt-4 text-right text-[#0F7A73] font-medium text-sm">
-              Ver ficha técnica →
-            </div>
-          </Link>
-        ))}
-      </div>
+          </div>
 
-      {substances.length === 0 ? (
-        <div className="text-center p-20 text-gray-500">
-          Nenhuma substância cadastrada no momento.
+          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto items-stretch sm:items-center shrink-0">
+            <div className="w-full sm:w-72">
+              <SearchBar
+                searchTerm={searchTerm}
+                setSearchTerm={setSearchTerm}
+                placeholder="Filtrar por nome, fórmula..."
+              />
+            </div>
+            <button
+              onClick={handleExportCSV}
+              className="flex items-center justify-center gap-2 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white px-5 py-3 rounded-2xl font-medium shadow-md shadow-teal-900/10 hover:shadow-teal-900/15 transition-all duration-300 cursor-pointer active:scale-98 shrink-0 text-sm"
+            >
+              <FaFileDownload className="w-4 h-4" />
+              Exportar CSV
+            </button>
+          </div>
         </div>
-      ) : filteredSubstances.length === 0 ? (
-        <div className="text-center p-20 text-gray-500 italic">
-          Nenhuma substância encontrada para "{searchTerm}".
-        </div>
-      ) : null}
+
+        {/* LISTAGEM DE SUBSTÂNCIAS COM CARREGAMENTO SKELETON */}
+        {loading ? (
+          // Grid de Skeletons animando com efeito de pulso
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="bg-white border border-slate-200/60 rounded-2xl p-6 shadow-sm animate-pulse space-y-4">
+                <div className="h-6 bg-slate-200 rounded w-2/3" />
+                <div className="h-4 bg-slate-200 rounded w-1/2" />
+                <div className="space-y-2 pt-2">
+                  <div className="h-3 bg-slate-200 rounded w-full" />
+                  <div className="h-3 bg-slate-200 rounded w-5/6" />
+                </div>
+                <div className="h-4 bg-slate-200 rounded w-1/4 pt-4" />
+              </div>
+            ))}
+          </div>
+        ) : filteredSubstances.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredSubstances.map((sub) => (
+              <Link
+                to={`/substance/${sub.id}`}
+                key={sub.id}
+                className="group block bg-white border border-slate-200/80 rounded-2xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.015)] hover:shadow-md hover:border-teal-500 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+              >
+                <div>
+                  {/* Badge Taxonômica Superior */}
+                  <div className="flex justify-between items-start mb-3 gap-2">
+                    <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
+                      <FaLeaf className="w-2.5 h-2.5 text-emerald-500" /> Produto Natural
+                    </span>
+                    {sub.formula_molecular && (
+                      <span className="text-[10px] font-mono bg-teal-50 text-teal-700 px-2 py-0.5 rounded border border-teal-100">
+                        {sub.formula_molecular}
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className="text-xl font-bold text-slate-800 group-hover:text-teal-700 transition-colors leading-tight mb-1">
+                    {sub.nome}
+                  </h2>
+                  
+                  {sub.nome_quimico && (
+                    <p className="text-slate-400 text-xs truncate italic mb-4 font-light">
+                      {sub.nome_quimico}
+                    </p>
+                  )}
+
+                  {sub.familia && sub.familia.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mb-4">
+                      {sub.familia.map((f, index) => (
+                        <span key={index} className="text-[10px] uppercase font-semibold text-slate-500 bg-slate-50 border border-slate-200/60 px-2 py-0.5 rounded-md">
+                          {f}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-teal-700 font-semibold text-xs mt-4">
+                  <span className="text-[10px] text-slate-400 font-mono font-light">ID: {sub.id}</span>
+                  <span className="group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                    Ver ficha técnica <FaChevronRight className="w-2.5 h-2.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          /* Estado de Busca Sem Resultados */
+          <div className="bg-white border border-slate-200/80 rounded-3xl p-16 text-center shadow-[0_8px_30px_rgb(0,0,0,0.015)] max-w-xl mx-auto">
+            <div className="w-16 h-16 bg-slate-50 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100">
+              <FaFlask className="w-6 h-6" />
+            </div>
+            <h2 className="text-xl font-bold text-slate-800 mb-1">
+              {substances.length === 0 ? "Catálogo Vazio" : "Nenhum ativo encontrado"}
+            </h2>
+            <p className="text-slate-400 text-sm font-light leading-relaxed mb-6">
+              {substances.length === 0 
+                ? "Nenhuma substância está cadastrada no sistema neste momento." 
+                : `Não encontramos nenhum resultado correspondente ao termo "${searchTerm}".`}
+            </p>
+            {substances.length > 0 && (
+              <button 
+                onClick={() => setSearchTerm("")}
+                className="px-6 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all cursor-pointer"
+              >
+                Limpar Busca
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

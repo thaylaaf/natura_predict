@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaArrowLeft, FaShieldAlt, FaInfoCircle } from 'react-icons/fa';
 
 function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState(''); 
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(''); 
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(''); 
+    setLoading(true);
 
     try {
       const response = await axios.post('http://localhost:3000/login', {
@@ -19,95 +22,131 @@ function Login() {
         senha: password 
       });
 
-      // Pega dados da senha atualizada no banco
       const { token, nome, nivel, mudar_senha } = response.data;
 
-      // Guardamos os dados no localStorage
       localStorage.setItem('token', token);
       localStorage.setItem('usuarioNome', nome);
       localStorage.setItem('nivel', nivel);
 
-      // Redirecionamento para acesso
       if (mudar_senha === true) {
-        // Se for primeiro acesso, manda para definir nova senha
         navigate('/DefinirSenha'); 
       } else {
-        // Se já mudou a senha antes, vai para o painel normal
         navigate('/PainelControle');
       }
       
     } catch (err) {
       const mensagemErro = err.response?.data?.erro || 'Erro ao conectar ao servidor';
       setError(mensagemErro);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <main className="flex-grow flex items-center justify-center bg-gray-50 py-12 px-4">
-        <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-xl shadow-lg">
-          <div>
-            <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-              Acesse o <span className="text-teal-700">NaturaPREDICT</span>
-            </h2>
-            {error && <p className="mt-2 text-center text-sm text-red-600 bg-red-50 p-2 rounded">{error}</p>}
-          </div>
-          
-          <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-            <div className="rounded-md shadow-sm space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700">E-mail</label>
-                <input
-                  type="email"
-                  required
-                  className="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-                  placeholder="seu@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Senha</label>
-                <div className="relative mt-1">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    className="appearance-none rounded-lg block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm pr-10"
-                    placeholder="********"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-teal-700 focus:outline-none"
-                  >
-                    {showPassword ? (
-                      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                      </svg>
-                    ) : (
-                      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                      </svg>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
+    <div className="relative min-h-[calc(100vh-180px)] flex items-center justify-center bg-slate-50/50 py-16 px-4 overflow-hidden">
+      
+      {/* Círculos de luz desfocados ao fundo (Glowing Mesh) */}
+      <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-teal-200/25 rounded-full blur-3xl animate-pulse" />
+      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-emerald-200/20 rounded-full blur-3xl" />
 
-            <div>
+      {/* CARD GLASSMORPHIC DE LOGIN */}
+      <div className="relative max-w-md w-full bg-white/85 backdrop-blur-xl border border-slate-200/80 p-8 sm:p-10 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.05)] flex flex-col items-center">
+        
+        {/* Ícone de Escudo Seguro no topo */}
+        <div className="w-14 h-14 bg-teal-50 text-teal-600 rounded-2xl flex items-center justify-center mb-4 border border-teal-100 shadow-inner">
+          <FaShieldAlt className="w-6 h-6" />
+        </div>
+
+        <div className="text-center mb-8">
+          <h2 className="text-2xl font-bold text-slate-800 tracking-tight">
+            Acesse a Plataforma
+          </h2>
+          <p className="text-slate-400 text-xs font-light mt-1 uppercase tracking-wider">
+            Painel Administrativo NaturaPREDICT
+          </p>
+        </div>
+
+        {/* Mensagem de Erro Acolhedora */}
+        {error && (
+          <div className="w-full mb-6 p-4 bg-rose-50 border border-rose-200/80 text-rose-700 rounded-xl text-xs flex items-start gap-2 shadow-sm animate-[fadeIn_0.2s_ease-out]">
+            <FaInfoCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
+        
+        <form className="w-full space-y-5" onSubmit={handleSubmit}>
+          
+          {/* Campo: E-mail */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest px-1">
+              E-mail corporativo
+            </label>
+            <div className="relative">
+              <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <input
+                type="email"
+                required
+                className="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200/80 rounded-2xl focus:border-teal-500 focus:ring-4 focus:ring-teal-100 outline-none text-slate-700 font-light text-sm transition-all duration-300 shadow-sm"
+                placeholder="seu@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={loading}
+              />
+            </div>
+          </div>
+
+          {/* Campo: Senha */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest px-1">
+              Senha de acesso
+            </label>
+            <div className="relative">
+              <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                className="w-full pl-11 pr-12 py-3.5 bg-white border border-slate-200/80 rounded-2xl focus:border-teal-500 focus:ring-4 focus:ring-teal-100 outline-none text-slate-700 font-light text-sm transition-all duration-300 shadow-sm"
+                placeholder="********"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
+              />
               <button
-                type="submit"
-                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-teal-700 hover:bg-teal-800 transition-colors"
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-teal-600 transition-colors focus:outline-none cursor-pointer"
+                title={showPassword ? "Ocultar senha" : "Exibir senha"}
               >
-                Entrar
+                {showPassword ? (
+                  <FaEyeSlash className="w-5 h-5" />
+                ) : (
+                  <FaEye className="w-5 h-5" />
+                )}
               </button>
             </div>
-          </form>
+          </div>
+
+          {/* Botão de Submeter */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full mt-2 py-3.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white rounded-2xl font-semibold shadow-md shadow-teal-900/10 hover:shadow-teal-900/20 active:scale-98 transition-all duration-300 tracking-wider flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 text-sm"
+          >
+            {loading ? "Autenticando..." : "Entrar no Painel"}
+          </button>
+        </form>
+
+        {/* Link de retorno no rodapé do card */}
+        <div className="mt-8 pt-4 border-t border-slate-100 w-full text-center">
+          <Link 
+            to="/" 
+            className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-teal-600 transition-colors font-medium"
+          >
+            <FaArrowLeft className="w-3 h-3" /> Voltar para o início
+          </Link>
         </div>
-      </main>
+
+      </div>
     </div>
   );
 }
